@@ -1,0 +1,20 @@
+{
+  "name": "twitch-watchlist",
+  "version": "1.0.0",
+  "description": "Submitted by: Adriel John (119787458)\r Group Members: None\r App Description: Search Twitch channels, save favorite streamers with custom notes and priority levels to MongoDB, and view live stream status and viewer counts in real time.\r YouTube Video Link: (https://youtu.be/Q8VE5Wb8nKo)\r APIs: Twitch API - Helix (https://dev.twitch.tv/docs/api/)\r Contact Email: adriel33@terpmail.umd.edu\r Deployed App Link: https://cmsc335final-3w0m.onrender.com/",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.5"
+  }
+}

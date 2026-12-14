@@ -1,0 +1,108 @@
+<%- include("partials/header") %>
+
+<main class="container">
+  <% if (error) { %>
+    <div class="alert"><%= error %></div>
+  <% } %>
+
+  <section class="forms-grid">
+    <!-- Add a streamer to MongoDB -->
+    <form class="card" action="/streamers" method="POST">
+      <h2>Add Streamer to Watchlist</h2>
+      <label for="username">Twitch Username</label>
+      <input id="username" name="username" type="text" placeholder="e.g., shroud" required />
+
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+
+      <label for="note">Personal Note (optional)</label>
+      <input id="note" name="note" type="text" placeholder="e.g., Streams FPS at night" />
+
+      <button type="submit">Save to Watchlist</button>
+    </form>
+
+    <!-- Search Twitch API -->
+    <form class="card" action="/twitch/search" method="GET">
+      <h2>Search Twitch Channels</h2>
+      <label for="q">Channel or Keyword</label>
+      <input id="q" name="q" type="text" value="<%= searchQuery %>" placeholder="e.g., valorant" required />
+      <button type="submit">Search Twitch</button>
+    </form>
+  </section>
+
+  <% if (searchResults) { %>
+    <section class="results-section">
+      <h2>Search Results for "<%= searchQuery %>"</h2>
+      <div class="streamer-grid">
+        <% searchResults.forEach((ch) => { %>
+          <div class="card streamer-card">
+            <div class="streamer-top">
+              <img src="<%= ch.thumbnail_url %>" alt="<%= ch.display_name %>" class="avatar" />
+              <div>
+                <h3><%= ch.display_name %></h3>
+                <span class="badge <%= ch.is_live ? 'live' : 'offline' %>">
+                  <%= ch.is_live ? "LIVE" : "OFFLINE" %>
+                </span>
+              </div>
+            </div>
+            <p class="meta"><%= ch.game_name || "No category" %></p>
+            <form action="/streamers" method="POST">
+              <input type="hidden" name="username" value="<%= ch.broadcaster_login %>" />
+              <input type="hidden" name="priority" value="Medium" />
+              <button type="submit">+ Add to Watchlist</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="watchlist-section">
+    <h2>Your Saved Watchlist (<%= streamers.length %>)</h2>
+    <% if (streamers.length === 0) { %>
+      <p class="empty-state">No streamers saved yet. Add one above to get started.</p>
+    <% } else { %>
+      <div class="streamer-grid">
+        <% streamers.forEach((s) => { %>
+          <div class="card streamer-card">
+            <div class="streamer-top">
+              <img src="<%= s.profileImageUrl %>" alt="<%= s.displayName %>" class="avatar" />
+              <div>
+                <h3>
+                  <a href="https://twitch.tv/<%= s.login %>" target="_blank" rel="noopener">
+                    <%= s.displayName %>
+                  </a>
+                </h3>
+                <span class="badge <%= s.live ? 'live' : 'offline' %>">
+                  <%= s.live ? `LIVE • ${s.live.viewer_count.toLocaleString()} viewers` : "OFFLINE" %>
+                </span>
+              </div>
+            </div>
+
+            <% if (s.live) { %>
+              <p class="stream-title"><%= s.live.title %></p>
+              <p class="meta">Playing: <strong><%= s.live.game_name %></strong></p>
+            <% } %>
+
+            <% if (s.note) { %>
+              <p class="note">Note: <%= s.note %></p>
+            <% } %>
+
+            <div class="card-footer">
+              <span class="priority">Priority: <%= s.priority %></span>
+              <form action="/streamers/<%= s._id %>/delete" method="POST">
+                <button type="submit" class="btn-danger">Remove</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</main>
+</body>
+</html>
